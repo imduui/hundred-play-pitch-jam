@@ -5,6 +5,7 @@ the same bytes on every run.
 """
 
 import os
+import sys
 
 PITCH = (
     "One-Way Town\n"
@@ -22,6 +23,20 @@ def main() -> None:
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as f:
         f.write(PITCH)
+    # Read the pitch back and verify it: exactly 4 lines, at most 800
+    # characters and 120 words. The written bytes are unchanged.
+    with open("/output/entry.txt", encoding="utf-8") as f:
+        text = f.read()
+    lines = text.splitlines()
+    words = text.split()
+    assert len(lines) == 4, f"expected 4 lines, got {len(lines)}"
+    assert len(text) <= 800, f"expected at most 800 chars, got {len(text)}"
+    assert len(words) <= 120, f"expected at most 120 words, got {len(words)}"
+    print(
+        f"verified entry.txt: {len(lines)} lines, {len(text)} chars, "
+        f"{len(words)} words",
+        file=sys.stderr,
+    )
 
 
 if __name__ == "__main__":
